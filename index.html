@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>The Mirabel's</title>
+<meta name="claude:search" content="Demonstration 3D hotel website for The Mirabel's with rooms and suites, booking with total price, dining, experiences, offers, gallery, contact and a demo staff dashboard. Deep plum and golden yellow design with rotatable 3D scenes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: full-width 3D opener, booking bar riding its lower edge, then single-column sections that become grids on wide screens */
+:root{--bg:#f7f6f4;--surface:#fff;--fg:#231a2b;--muted:#655c6d;--line:#e1dce3;--plum:#3d1f45;--on-plum:#f8f2f9;--gold:#e8ae2c;--on-gold:#2a1b05;--teal:#17666a;--bad:#a8322d;--display:'Marcellus',Georgia,serif;--body:'Figtree',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171119;--surface:#221a26;--fg:#f1eaf3;--muted:#b2a6b8;--line:#3a2f40;--plum:#2e1735;--on-plum:#f8f2f9;--gold:#efbb45;--on-gold:#2a1b05;--teal:#6cc5c6;--bad:#ff9088;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171119;--surface:#221a26;--fg:#f1eaf3;--muted:#b2a6b8;--line:#3a2f40;--plum:#2e1735;--on-plum:#f8f2f9;--gold:#efbb45;--on-gold:#2a1b05;--teal:#6cc5c6;--bad:#ff9088;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,6.5vw,3.6rem)}h2{font-size:clamp(1.6rem,4vw,2.3rem)}h3{font-size:1.3rem}
+p{margin:0;max-width:65ch}a{color:var(--teal)}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.demo{background:var(--gold);color:var(--on-gold);font-size:.8rem;text-align:center;padding-block:4px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--plum);color:var(--on-plum)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--plum);z-index:21}
+.bar{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:1.35rem var(--display);margin-right:auto}
+.logo svg{width:34px;height:34px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;padding:6px 10px;font-size:.92rem;border-bottom:2px solid transparent}
+nav a[aria-current]{border-color:var(--gold)}
+#menuBtn{display:none}
+@media(max-width:480px){.logo{font-size:1.05rem;gap:6px}.logo svg{width:28px;height:28px}.bar{gap:8px}.bar>.btn{padding:5px 8px;font-size:.8rem}}
+@media(max-width:900px){#menuBtn{display:inline-block}nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
+.btn{font:600 .95rem var(--body);border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);padding:10px 18px;border-radius:3px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.alt{background:transparent;color:inherit;border-color:currentColor}
+.btn.small{padding:5px 11px;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hero{position:relative;background:linear-gradient(#2b2350,#c96f5a)}
+.hero canvas{display:block;width:100%;height:min(62vh,540px);min-height:360px;touch-action:pan-y;cursor:grab}
+.hero .copy{position:absolute;inset:0 0 auto;padding-block:24px;color:#fff;pointer-events:none;text-shadow:0 2px 14px rgba(20,8,30,.75)}
+.hero .copy h1{max-width:15ch}
+.hero .copy .btn{pointer-events:auto;text-shadow:none;margin-top:14px}
+.hint{position:absolute;right:12px;bottom:8px;color:#fff;font-size:.75rem;text-shadow:0 1px 4px #000;pointer-events:none}
+section{padding-block:44px}
+section+section{border-top:1px solid var(--line)}
+.stack{display:flex;flex-direction:column;gap:14px;align-items:flex-start;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;margin-top:22px}
+.grid>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column}
+.card .in{padding:16px;display:flex;flex-direction:column;gap:9px;flex:1;align-items:flex-start}
+.card .in .end{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+img.shot{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:linear-gradient(135deg,#3d1f45,#8b5a6b)}
+.price{font:1.45rem var(--display)}.price small{font:.82rem var(--body);color:var(--muted)}
+.meta{color:var(--muted);font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.tags li{border:1px solid var(--line);padding:1px 9px;font-size:.8rem}
+form,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;width:100%}
+.fields>*{min-width:0}
+form .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;font-weight:600;min-width:0}
+input,select,textarea{font:400 1rem var(--body);padding:9px 10px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--fg);width:100%;min-width:0}
+textarea{min-height:90px}
+.search{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);padding:16px;margin-top:-1px}
+.search form{align-items:end}
+.scroll{overflow-x:auto;width:100%}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.total td{font-weight:700;font-size:1.1rem}
+.note{border:1px dashed var(--muted);padding:12px 14px;font-size:.9rem;color:var(--muted);width:100%}
+.err{color:var(--bad);font-weight:600}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start;margin-top:20px}
+.split>*{min-width:0}
+canvas.viewer{width:100%;aspect-ratio:3/2;display:block;touch-action:pan-y;cursor:grab;background:#3d1f45}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.8rem;max-width:340px;width:100%;font-variant-numeric:tabular-nums}
+.cal span{padding:4px 0}.cal .free{border:1px solid var(--teal)}.cal .full{background:var(--line);text-decoration:line-through;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips button{font:500 .88rem var(--body);background:var(--surface);color:var(--fg);border:1px solid var(--line);padding:6px 12px;border-radius:20px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--plum);color:var(--on-plum);border-color:var(--gold)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,250px),1fr));gap:8px;margin-top:16px}
+.gal button{border:0;padding:0;background:none;cursor:zoom-in}
+dialog{border:0;padding:0;background:#120c15;color:#fff;max-width:min(96vw,1100px);width:100%}
+dialog::backdrop{background:rgba(10,5,14,.9)}
+dialog img{width:100%;display:block;max-height:76vh;object-fit:contain}
+dialog .ctl{display:flex;justify-content:space-between;gap:8px;padding:10px;align-items:center;flex-wrap:wrap}
+details{border-bottom:1px solid var(--line);padding:8px 0;width:100%}summary{cursor:pointer;font-weight:600}
+footer{background:var(--plum);color:var(--on-plum);padding-block:36px;margin-top:20px}
+footer a{color:inherit}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px}
+footer .cols>div{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+footer input{background:#fff;color:#231a2b}
+.stat{border:1px solid var(--line);background:var(--surface);padding:12px 14px}.stat b{display:block;font:1.5rem var(--display)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}
+.meter{height:10px;background:var(--teal)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;z-index:40;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="demo">Demonstration site: prices, contacts and descriptions are samples</div>
+<header><div class="wrap bar">
+<a class="logo" href="#home" id="logo"></a>
+<button class="btn alt small" id="menuBtn" aria-expanded="false">Menu</button>
+<a class="btn small" href="#book">Book Your Stay</a>
+<nav id="nav" aria-label="Main"></nav>
+</div></header>
+<main id="main"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<dialog id="box"><img id="boxImg" alt=""><div class="ctl"><button class="btn alt small" data-act="prev">Previous</button><span id="boxCap"></span><button class="btn alt small" data-act="next">Next</button><button class="btn small" data-act="close">Close</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+/* Small WebGL renderer: coloured solids, sun shadows, lamps, water, sky */
+const E3=(()=>{
+const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+class Scene{
+  constructor(o){this.v=[];this.lights=[];Object.assign(this,{skyTop:0x2b2350,skyBot:0xd9805f,amb:0x8c86a8,gnd:0x4a3a40,sun:0xffcf9a,sunDir:[-.5,.8,.6],radius:14,center:[0,1,0],fog:0},o)}
+  tri(a,b,c,col,e,n){
+    if(!n){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);n=[n,n,n]}
+    const k=rgb(col);[a,b,c].forEach((p,i)=>this.v.push(p[0],p[1],p[2],n[i][0],n[i][1],n[i][2],k[0],k[1],k[2],e||0));
+  }
+  quad(a,b,c,d,col,e){this.tri(a,b,c,col,e);this.tri(a,c,d,col,e)}
+  box(x,y,z,w,h,d,col,e,ry){
+    const co=Math.cos(ry||0),si=Math.sin(ry||0),p=(i,j,k)=>{const X=i*w/2,Z=k*d/2;return[x+X*co+Z*si,y+j*h/2,z-X*si+Z*co]};
+    const q=(a,b,c,dd)=>this.quad(p(...a),p(...b),p(...c),p(...dd),col,e);
+    q([-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]);q([1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]);
+    q([1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]);q([-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]);
+    q([-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]);q([-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]);
+  }
+  /* cylinder or cone standing on y */
+  cyl(x,y,z,r,h,col,e,rt,seg){
+    seg=seg||18;if(rt===undefined||rt===null)rt=r;const sl=(r-rt)/h;
+    for(let i=0;i<seg;i++){
+      const a=i/seg*6.2832,b=(i+1)/seg*6.2832,P=(t,rr,yy)=>[x+Math.cos(t)*rr,yy,z+Math.sin(t)*rr],N=t=>{const l=Math.hypot(1,sl);return[Math.cos(t)/l,sl/l,Math.sin(t)/l]};
+      this.tri(P(a,r,y),P(a,rt,y+h),P(b,rt,y+h),col,e,[N(a),N(a),N(b)]);
+      this.tri(P(a,r,y),P(b,rt,y+h),P(b,r,y),col,e,[N(a),N(b),N(b)]);
+      const up=[0,1,0];this.tri([x,y+h,z],P(b,rt,y+h),P(a,rt,y+h),col,e,[up,up,up]);
+    }
+  }
+  ball(x,y,z,rx,ry,rz,col,e,seg){
+    seg=seg||12;const m=Math.max(5,seg*.7|0),P=(i,j)=>{const a=i/seg*6.2832,b=j/m*3.14159-1.5708,n=[Math.cos(b)*Math.cos(a),Math.sin(b),Math.cos(b)*Math.sin(a)];return[[x+n[0]*rx,y+n[1]*ry,z+n[2]*rz],n]};
+    for(let i=0;i<seg;i++)for(let j=0;j<m;j++){const a=P(i,j),b=P(i,j+1),c=P(i+1,j+1),d=P(i+1,j);this.tri(a[0],b[0],c[0],col,e,[a[1],b[1],c[1]]);this.tri(a[0],c[0],d[0],col,e,[a[1],c[1],d[1]])}
+  }
+  light(x,y,z,col,power,range){if(this.lights.length<6)this.lights.push({p:[x,y,z],c:rgb(col).map(v=>v*power),r:range||6})}
+}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function look(eye,t){const z=norm(sub(eye,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
+function mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+const persp=(fov,asp,n,f)=>{const t=1/Math.tan(fov/2);return[t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]};
+const ortho=(r,n,f)=>[1/r,0,0,0,0,1/r,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1];
+
+const VS=`attribute vec3 p,n,c;attribute float e;uniform mat4 vp,lm;varying vec3 P,N,C;varying vec4 L;varying float Em;
+void main(){P=p;N=n;C=c;Em=e;L=lm*vec4(p,1.);gl_Position=vp*vec4(p,1.);}`;
+const FS=`precision highp float;varying vec3 P,N,C;varying vec4 L;varying float Em;
+uniform sampler2D sm;uniform vec3 sd,sun,amb,gnd,eye,fogC;uniform float t,fog,ts;uniform vec3 lp[6],lc[6];uniform float lr[6];
+float unp(vec4 v){return dot(v,vec4(1.,1./255.,1./65025.,1./16581375.));}
+void main(){
+ vec3 n=normalize(N),v=normalize(eye-P);if(dot(n,v)<0.)n=-n;
+ float water=step(Em,-.5);
+ if(water>.5){n=normalize(vec3(sin(P.x*3.1+t)*.07+sin(P.z*5.3-t*1.3)*.05,1.,cos(P.z*2.7+t*.8)*.08+sin(P.x*6.+t*1.7)*.04));}
+ vec3 s=L.xyz/L.w*.5+.5;float lit=1.;
+ if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){lit=0.;float bias=max(.0045*(1.-dot(n,sd)),.0015);
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)lit+=step(s.z-bias,unp(texture2D(sm,s.xy+vec2(float(i),float(j))*ts)));lit/=9.;}
+ vec3 light=mix(gnd,amb,n.y*.5+.5)*(.82+.18*clamp(P.y*.9,0.,1.))+sun*max(dot(n,sd),0.)*lit;
+ for(int i=0;i<6;i++){vec3 d=lp[i]-P;float l=length(d);float a=max(1.-l/lr[i],0.);light+=lc[i]*a*a*max(dot(n,d/l),0.)*1.4;}
+ vec3 col=C*light;
+ if(water>.5){float f=pow(1.-max(dot(n,v),0.),3.);col=mix(col,fogC,f*.75)+sun*pow(max(dot(reflect(-sd,n),v),0.),60.);}
+ else if(Em>0.)col=mix(col,C*1.12,clamp(Em,0.,1.));
+ col=mix(col,fogC,clamp((length(eye-P)-30.)*fog,0.,.85));
+ col=col/(1.+max(col-.8,0.)*.7);
+ gl_FragColor=vec4(col,1.);}`;
+const DVS=`attribute vec3 p;uniform mat4 lm;void main(){gl_Position=lm*vec4(p,1.);}`;
+const DFS=`precision highp float;void main(){vec4 e=fract(gl_FragCoord.z*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=e;}`;
+const SVS=`attribute vec2 q;varying float y;void main(){y=q.y*.5+.5;gl_Position=vec4(q,.999,1.);}`;
+const SFS=`precision mediump float;uniform vec3 a,b;varying float y;void main(){gl_FragColor=vec4(mix(b,a,smoothstep(.2,.95,y)),1.);}`;
+
+function Renderer(canvas){
+  const gl=canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});if(!gl)return null;
+  const prog=(v,f)=>{const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});['p','n','c','e'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);return p};
+  const main=prog(VS,FS),depth=prog(DVS,DFS),sky=prog(SVS,SFS),U=(p,n)=>gl.getUniformLocation(p,n);
+  const SZ=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,SZ,SZ,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(a=>gl.texParameteri(gl.TEXTURE_2D,...a));
+  const fb=gl.createFramebuffer(),rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,SZ,SZ);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
+  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const buf=gl.createBuffer();let sc,count=0,lm;
+  const bind=()=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);[[3,0],[3,12],[3,24],[1,36]].forEach(([s,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,40,o)})};
+  function load(s){
+    sc=s;count=s.v.length/10;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(s.v),gl.STATIC_DRAW);
+    const d=norm(s.sunDir),R=s.radius,c=s.center;
+    lm=mul(ortho(R,.1,R*4),look([c[0]+d[0]*R*2,c[1]+d[1]*R*2,c[2]+d[2]*R*2],c));
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,SZ,SZ);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(depth);gl.uniformMatrix4fv(U(depth,'lm'),false,lm);bind();gl.drawArrays(gl.TRIANGLES,0,count);
+  }
+  function draw(cam,time){
+    const W=canvas.width,H=canvas.height;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);gl.bindBuffer(gl.ARRAY_BUFFER,quad);for(let i=1;i<4;i++)gl.disableVertexAttribArray(i);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    gl.uniform3fv(U(sky,'a'),rgb(sc.skyTop));gl.uniform3fv(U(sky,'b'),rgb(sc.skyBot));gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.enable(gl.DEPTH_TEST);gl.useProgram(main);bind();
+    const asp=W/H,t=cam.target,dist=cam.dist*Math.max(1,(cam.fit||1.4)/asp);
+    const eye=[t[0]+Math.sin(cam.yaw)*Math.cos(cam.pitch)*dist,t[1]+Math.sin(cam.pitch)*dist,t[2]+Math.cos(cam.yaw)*Math.cos(cam.pitch)*dist];
+    gl.uniformMatrix4fv(U(main,'vp'),false,mul(persp(cam.fov||.7,asp,.3,300),look(eye,t)));gl.uniformMatrix4fv(U(main,'lm'),false,lm);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(U(main,'sm'),0);
+    gl.uniform3fv(U(main,'sd'),norm(sc.sunDir));gl.uniform3fv(U(main,'sun'),rgb(sc.sun));gl.uniform3fv(U(main,'amb'),rgb(sc.amb));gl.uniform3fv(U(main,'gnd'),rgb(sc.gnd));
+    gl.uniform3fv(U(main,'eye'),eye);gl.uniform3fv(U(main,'fogC'),rgb(sc.skyBot));gl.uniform1f(U(main,'t'),time||0);gl.uniform1f(U(main,'fog'),sc.fog);gl.uniform1f(U(main,'ts'),1/SZ);
+    const lp=[],lc=[],lr=[];for(let i=0;i<6;i++){const l=sc.lights[i]||{p:[0,-99,0],c:[0,0,0],r:1};lp.push(...l.p);lc.push(...l.c);lr.push(l.r)}
+    gl.uniform3fv(U(main,'lp[0]'),lp);gl.uniform3fv(U(main,'lc[0]'),lc);gl.uniform1fv(U(main,'lr[0]'),lr);
+    gl.drawArrays(gl.TRIANGLES,0,count);
+  }
+  return{load,draw};
+}
+
+/* live, draggable view */
+function live(canvas,scene,cam,swing){
+  const r=Renderer(canvas);if(!r)return()=>{};r.load(scene);
+  let yaw=cam.yaw,drag=null,vis=true,dead=false,last=0,idle=0;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  canvas.onpointerdown=e=>{drag=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(drag){yaw=Math.max(cam.yaw-swing,Math.min(cam.yaw+swing,drag[1]-(e.clientX-drag[0])*.006));idle=performance.now()+4000;if(still)frame(0)}};
+  canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+  const io=new IntersectionObserver(es=>vis=es[0].isIntersecting);io.observe(canvas);
+  function frame(ms){
+    const d=Math.min(devicePixelRatio||1,1.6),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
+    if(w&&(canvas.width!==w||canvas.height!==h)){canvas.width=w;canvas.height=h}
+    const sway=still||drag||ms<idle?0:Math.sin(ms/5200)*Math.min(swing,.22);
+    r.draw({...cam,yaw:yaw+sway},ms/1000);
+  }
+  function loop(ms){if(dead)return;if(vis&&ms-last>32){last=ms;frame(ms)}requestAnimationFrame(loop)}
+  frame(0);if(!still)requestAnimationFrame(loop);
+  return()=>{dead=true;io.disconnect()};
+}
+return{Scene,Renderer,live};
+})();
+/* The hotel's 3D sets. Each returns {scene, cam, swing} */
+const SC=(()=>{
+const S=o=>new E3.Scene(o);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function palm(s,x,z,h){
+  for(let i=0;i<8;i++)s.cyl(x+i*i*.004*h,i*h/8,z,.13-i*.008,h/8+.02,i%2?0x7a5a3c:0x6b4c33,0,.11-i*.008,8);
+  const tx=x+49*.004*h,ty=h;
+  for(let i=0;i<9;i++){const a=i/9*6.28+rnd(),L=1.5+rnd()*.4,c=Math.cos(a),n=Math.sin(a),
+    m=[tx+c*L*.55,ty+.4,z+n*L*.55],e=[tx+c*L,ty-.35,z+n*L],w=.26;
+    s.tri([tx,ty,z],[m[0]-n*w,m[1],m[2]+c*w],[m[0]+n*w,m[1],m[2]-c*w],i%2?0x2f6b42:0x3c7d4a);
+    s.tri([m[0]-n*w,m[1],m[2]+c*w],e,[m[0]+n*w,m[1],m[2]-c*w],i%2?0x2f6b42:0x3c7d4a);}
+  s.ball(tx,ty-.05,z,.2,.18,.2,0x7a5a22);
+}
+function lounger(s,x,z,ry,col){
+  s.box(x,.28,z,.62,.1,1.5,0xf2ede4,0,ry);s.box(x,.12,z,.55,.22,1.3,0x8a6a4a,0,ry);
+  s.box(x-Math.sin(ry)*.55,.5,z-Math.cos(ry)*.55,.6,.34,.14,col||0xe8ae2c,0,ry);
+}
+function umbrella(s,x,z,col){s.cyl(x,0,z,.04,2,0xd8d0c4,0,.04,6);s.cyl(x,1.75,z,1,.4,col,0,.03,10)}
+function plant(s,x,z,k){k=k||1;s.cyl(x,0,z,.22*k,.45*k,0xc9b39a,0,.3*k);for(let i=0;i<14;i++)s.ball(x+(rnd()-.5)*.55*k,(.65+rnd()*.7)*k,z+(rnd()-.5)*.55*k,.17*k,.24*k,.17*k,i%2?0x2f6b42:0x47855a,0,7)}
+function chair(s,x,z,ry,col){
+  const c=Math.cos(ry),n=Math.sin(ry);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>s.box(x+i*.2*c+j*.2*n,.23,z-i*.2*n+j*.2*c,.05,.46,.05,0x3a2a22));
+  s.box(x,.49,z,.5,.1,.5,col,0,ry);s.box(x-n*.23,.86,z-c*.23,.5,.66,.08,col,0,ry);
+}
+function roundTable(s,x,z,r,cloth,cc){
+  s.cyl(x,0,z,r*.8,.74,cloth,0,r*.55);s.cyl(x,.74,z,r,.04,cloth);
+  for(let i=0;i<4;i++){const a=i*1.571+.4;chair(s,x+Math.sin(a)*(r+.3),z+Math.cos(a)*(r+.3),a+3.1416,cc);
+    s.cyl(x+Math.sin(a)*r*.62,.785,z+Math.cos(a)*r*.62,.14,.012,0xffffff);}
+  s.cyl(x,.78,z,.025,.18,0xf5efe0,0,.02,6);s.ball(x,1.01,z,.035,.06,.035,0xffd27a,1,6);
+}
+function chandelier(s,x,y,z,r){
+  s.cyl(x,y,z,.02,1.4,0xc9a24a,0,.02,6);s.cyl(x,y,z,r,.05,0xc9a24a);s.cyl(x,y+.28,z,r*.6,.05,0xc9a24a);
+  for(let i=0;i<12;i++){const a=i/12*6.28;s.ball(x+Math.cos(a)*r,y+.13,z+Math.sin(a)*r,.05,.09,.05,0xffe3a8,1,6);if(i%2)s.ball(x+Math.cos(a)*r*.6,y+.42,z+Math.sin(a)*r*.6,.045,.08,.045,0xffe3a8,1,6)}
+}
+
+/* ---------- exterior at dusk ---------- */
+function block(s,x,z,w,floors,d,wall){
+  const h=floors*.85+.5;s.box(x,h/2,z,w,h,d,wall);s.box(x,h+.08,z,w+.3,.16,d+.3,0xf3e7d6);
+  const n=Math.floor(w/.85),f=z+d/2;
+  for(let j=0;j<floors;j++){s.box(x,j*.85+.38,f+.1,w+.08,.07,.24,0xf3e7d6);
+    for(let i=0;i<n;i++){const wx=x-w/2+(i+.5)*w/n,on=rnd()<.68;
+      s.box(wx,j*.85+.78,f+.01,.46,.58,.05,on?(rnd()<.5?0xffd58a:0xffc268):0x3a3558,on?1:0);
+      s.box(wx,j*.85+.55,f+.2,.58,.2,.025,0x4a3550);}}
+}
+function exterior(){
+  seed=11;const s=S({skyTop:0x241d4a,skyBot:0xe58a63,amb:0x8d83ad,gnd:0x5c4048,sun:0xd98f68,sunDir:[-.55,.55,.62],radius:17,center:[0,2,1],fog:.012});
+  s.box(0,-.3,2,26,.5,18,0x4e6a49);
+  s.quad([-90,-.35,-90],[90,-.35,-90],[90,-.35,60],[-90,-.35,60],0x2d4a6b,-1);
+  s.box(0,-.02,2.6,15,.06,9.4,0xcdb9a2);
+  block(s,0,-3,5.4,7,3,0xe9d3bd);block(s,-4.9,-2.6,4.4,4,2.8,0xd9b9a6);block(s,4.9,-2.6,4.4,4,2.8,0xd9b9a6);
+  s.box(0,6.9,-3,3,.7,1.8,0x3d1f45);s.box(0,7.35,-3,3.3,.12,2.1,0xe8ae2c,1);
+  for(let i=-5;i<=5;i++)s.box(i*.22,6.9,-2.08,.07,.34+(i%2?0:.1),.04,0xffd27a,1);
+  s.box(0,1.45,-.7,3.4,.22,1.8,0x3d1f45);s.box(0,1.32,.22,3.4,.07,.04,0xffd27a,1);
+  [-1.5,-.6,.6,1.5].forEach(x=>s.cyl(x,0,0,.09,1.35,0xf3e7d6));
+  s.box(0,.55,-1.48,1.3,1.1,.06,0xffcf80,1);s.box(0,.55,-1.44,.05,1.1,.04,0x3d1f45);
+  /* pool */
+  s.box(0,.04,3.9,7.4,.12,3.8,0xf3e7d6);s.quad([-3.4,.11,2.3],[3.4,.11,2.3],[3.4,.11,5.5],[-3.4,.11,5.5],0x2fb4bd,-1);
+  [-5.8,-4.7].forEach(x=>{lounger(s,x,3.8,0);lounger(s,-x,3.8,0)});
+  umbrella(s,-5.25,3.2,0x8c2f55);umbrella(s,5.25,3.2,0x8c2f55);
+  [[-8.6,-1,3.6],[-7.6,2,3],[8.4,-.6,3.8],[7.7,2.4,2.9],[-3.4,.5,2.4],[3.4,.5,2.4],[-9.5,5,3.2],[9.5,5.4,3.4],[-10,-5,4],[10.2,-5,3.6]].forEach(p=>palm(s,...p));
+  for(let i=-3;i<=3;i+=2)[1.9,5.95].forEach(z=>{s.cyl(i*1.35,0,z,.03,.5,0x2a2030,0,.03,6);s.ball(i*1.35,.55,z,.08,.08,.08,0xffd98f,1,8)});
+  for(let i=0;i<34;i++){seed+=3;const x=-34+i*2.1+rnd(),h=1+rnd()*4,z=-22-rnd()*8;s.box(x,h/2,z,1.4,h,1,0x4b3a63);for(let k=0;k<5;k++)s.box(x-.5+rnd(),rnd()*h,z+.52,.12,.1,.02,0xffcf80,1)}
+  s.light(0,1.1,.5,0xffb45a,1.2,5);s.light(0,.7,3.9,0x40d8e0,.5,5);s.light(-4.9,.8,.2,0xffa94d,.7,4);s.light(4.9,.8,.2,0xffa94d,.7,4);s.light(0,7.6,-1.6,0xffc060,.8,3);
+  return{scene:s,cam:{target:[0,2.5,0],yaw:.22,pitch:.2,dist:18,fov:.72,fit:1.25},swing:.9};
+}
+
+/* ---------- guest rooms ---------- */
+const ROOMSTYLE={deluxe:{wall:0xd9cfc4,floor:0x9a6f4e,accent:0x17666a,w:7},executive:{wall:0xcbd0d6,floor:0x6e5444,accent:0x26365c,w:8},junior:{wall:0xe7d6cb,floor:0xb08a66,accent:0x8c2f55,w:9},presidential:{wall:0x4a2a52,floor:0xcfc3b4,accent:0xe0a526,w:11}};
+function room(kind){
+  seed=23;const st=ROOMSTYLE[kind]||ROOMSTYLE.deluxe,W=st.w,x0=-W/2,x1=W/2,big=kind==='junior'||kind==='presidential';
+  const s=S({skyTop:0x2a1c33,skyBot:0x4a3452,amb:0x9a94a2,gnd:0x6c5a56,sun:0x8c7462,sunDir:[.45,.85,.55],radius:W,center:[0,1,0]});
+  s.box(0,-.15,0,W,.3,6,st.floor);for(let i=1;i<W*2;i++)s.box(x0+i*.5,.002,0,.012,.004,6,0x6a4a36);
+  s.box(0,1.6,-3.1,W+.2,3.2,.2,st.wall);s.box(x0-.1,1.6,0,.2,3.2,6,st.wall);
+  s.box(0,.07,-2.97,W,.14,.05,0xf4efe8);s.box(0,3.16,-2.96,W,.08,.08,0xf4efe8);
+  /* window on side wall: lagoon and sky */
+  const wx=x0+.02;
+  s.box(wx,1.95,.2,.02,1.3,2.8,0xffb07a,1);s.box(wx+.002,1.2,.2,.02,.6,2.8,0x45618a,1);
+  [-1.2,-.25,.65,1.6].forEach(z=>s.box(wx+.04,1.65,z,.05,1.95,.06,0x2d232b));s.box(wx+.04,2.62,.2,.05,.07,2.85,0x2d232b);s.box(wx+.04,.68,.2,.05,.07,2.85,0x2d232b);
+  for(let i=0;i<5;i++)s.box(wx+.06+i*.18%.5,1.45+(i%3)*.12,-1+i*.55,.01,.45+i%3*.2,.16,0x4a3a63,1);
+  [-1.55,1.95].forEach(z=>{for(let i=0;i<4;i++)s.cyl(x0+.2,0,z+i*.13,.09,2.85,st.accent,0,.07,8)});
+  /* bed */
+  const bx=big?-.6:-.3,bw=kind==='presidential'?2.5:kind==='deluxe'?1.9:2.25;
+  s.box(bx,1.1,-2.9,bw+1,1.7,.14,st.accent);for(let i=0;i<6;i++)s.box(bx-(bw+1)/2+(i+.5)*(bw+1)/6,1.1,-2.82,.015,1.66,.02,0x2a1c2a);
+  s.box(bx,.2,-1.65,bw+.1,.3,2.4,0x4a3228);s.box(bx,.5,-1.65,bw,.3,2.3,0xf6f2ec);
+  s.box(bx,.67,-1.05,bw+.05,.07,1.2,0xffffff);s.box(bx,.72,-.75,bw+.09,.07,.5,st.accent);
+  [-1,1].forEach(k=>{s.ball(bx+k*bw*.25,.82,-2.45,bw*.2,.18,.28,0xffffff);s.ball(bx+k*bw*.17,.84,-2.1,.26,.2,.12,0xe8ae2c)});
+  [-1,1].forEach(k=>{const x=bx+k*(bw/2+.42);s.box(x,.3,-2.65,.55,.6,.5,0x4a3228);s.cyl(x,.6,-2.65,.1,.06,0xc9a24a);s.cyl(x,.66,-2.65,.02,.34,0xc9a24a,0,.02,6);s.cyl(x,.98,-2.65,.2,.28,0xffdca0,.85,.13);s.light(x,1.2,-2.35,0xffb866,.55,3.2)});
+  s.box(bx,.012,-.9,bw+1.5,.02,2.6,kind==='presidential'?0x4a2a52:0xe9e0d3);
+  /* art */
+  s.box(bx,2.45,-2.97,1.5,.75,.04,0xc9a24a);s.box(bx,2.45,-2.94,1.38,.63,.02,0xf4e6d4);s.ball(bx-.3,2.5,-2.92,.18,.18,.01,0xe8ae2c);s.box(bx+.2,2.32,-2.92,.8,.14,.01,st.accent);
+  /* desk and TV */
+  const dx=x1-1.3;
+  s.box(dx,1.75,-2.95,1.5,.85,.07,0x14111a);s.box(dx,1.75,-2.905,1.4,.76,.01,0x27304a,.6);
+  s.box(dx,.76,-2.65,1.9,.07,.65,0x4a3228);[-.9,.9].forEach(k=>s.box(dx+k,.37,-2.65,.07,.74,.6,0x4a3228));
+  chair(s,dx-.3,-1.95,3.1416,st.accent);s.box(dx+.45,.84,-2.65,.3,.04,.22,0xf4efe8);s.cyl(dx+.1,.8,-2.6,.07,.22,0x9fc8c4);
+  /* minibar */
+  s.box(x1-.45,.5,-1.2,.65,1,.8,0x2d232b);s.box(x1-.78,.55,-1.2,.02,.7,.6,0x9ab8c4,.35);
+  for(let i=0;i<4;i++){s.cyl(x1-.45,1,-1.48+i*.18,.045,.22,[0x6a2840,0x2f6b42,0xc9a24a,0x9fc8c4][i],0,.045,8)}
+  /* air conditioner */
+  s.box(bx+(bw/2+1),2.75,-2.9,.9,.26,.18,0xf4f4f2);
+  if(big){
+    const sx=x1-2,sz=1.1;
+    s.box(sx+1,.28,sz,.85,.36,2.2,st.accent);s.box(sx+1.34,.68,sz,.2,.65,2.2,st.accent);[-1.18,1.18].forEach(k=>s.box(sx+1,.45,sz+k,.85,.5,.2,st.accent));
+    [-.6,.5].forEach(k=>s.ball(sx+1.15,.66,sz+k,.12,.22,.28,0xf4e6d4));
+    s.box(sx-.15,.012,sz,2,.02,2.4,0xd9c7b0);s.cyl(sx-.15,0,sz,.06,.4,0xc9a24a);s.cyl(sx-.15,.4,sz,.5,.05,0x2d232b);s.ball(sx-.15,.52,sz,.14,.1,.14,0xe8ae2c);
+  }
+  if(kind==='presidential'){roundTable(s,x0+1.7,1.7,.62,0xf4efe8,0x6a3a74);chandelier(s,.8,2.5,.2,.55);plant(s,x1-.5,-.2,1.3);s.light(.8,2.5,.4,0xffd9a0,.7,6)}
+  plant(s,x0+.55,-2.5,1.1);if(!big){s.box(x1-1.2,.25,1.4,1,.42,1,0xd9c7b0);s.ball(x1-1.2,.5,1.4,.4,.14,.4,st.accent)}
+  s.light(.5,2.9,1,0xffe2c0,.35,7);
+  return{scene:s,cam:{target:[0,.95,-.7],yaw:.42,pitch:.36,dist:W*.55+4.4,fov:.62,fit:1.45},swing:.38};
+}
+
+/* ---------- indoor halls ---------- */
+function hall(o){
+  const s=S({skyTop:o.sky||0x231830,skyBot:0x46304f,amb:o.amb||0x978c9c,gnd:0x66524e,sun:o.sun||0x80685a,sunDir:[.4,.85,.5],radius:9,center:[0,1,0]});
+  s.box(0,-.15,0,12,.3,9,o.floor);s.box(0,1.75,-4.6,12.2,3.5,.2,o.wall);s.box(-6.1,1.75,0,.2,3.5,9,o.wall);
+  s.box(0,.45,-4.47,12,.9,.06,o.trim);s.box(-5.97,.45,0,.06,.9,9,o.trim);return s;
+}
+const hcam=(y,p,d,t)=>({cam:{target:t||[0,.9,-1],yaw:y,pitch:p,dist:d,fov:.65,fit:1.4},swing:.35});
+const arches=(s,glass,xs)=>xs.forEach(x=>{s.box(x,1.8,-4.46,1.4,1.8,.04,glass,1);s.cyl(x,2.7,-4.5,.7,.02,glass,1);s.ball(x,2.7,-4.47,.7,.55,.04,glass,1);s.box(x,2,-4.42,.06,2.2,.03,0x3d1f45)});
+const sets={
+  restaurant(){seed=31;const s=hall({floor:0x8a5f40,wall:0xd8b99a,trim:0x6a2f2a});arches(s,0x4a5a8a,[-3.8,-1.3,1.3,3.8]);
+    [[-3.4,-2.2],[0,-2.4],[3.4,-2.2],[-2,.7],[2,.7]].forEach(([x,z],i)=>{roundTable(s,x,z,.7,0xf6efe4,0x8c3a2f);if(i<5){s.cyl(x,2.45,z,.02,1,0x2a2030,0,.02,6);s.cyl(x,2.2,z,.34,.3,0xe8ae2c,.7,.1)}if(i<4)s.light(x,2,z,0xffb866,.65,3.5)});
+    plant(s,-5.4,-3.8,1.5);plant(s,5.4,-3.8,1.5);return{scene:s,...hcam(.4,.45,11.5)}},
+  grill(){seed=41;const s=hall({floor:0x7a6a5c,wall:0x24545c,trim:0x173a40});arches(s,0xf0a070,[-3.2,0,3.2]);
+    [[-3,-1.6],[.2,-1.2],[3.3,-1.8],[-1.4,1.4]].forEach(([x,z])=>roundTable(s,x,z,.75,0xece3d4,0x1f6f73));
+    s.box(4.6,.6,1,1,1.2,2.4,0x2d2d33);for(let i=0;i<8;i++)s.box(4.6,1.23,.1+i*.25,.8,.04,.06,0xff7a2a,1);
+    s.light(4.4,1.8,1,0xff8030,1.1,4);s.light(-1,2.4,-1,0xffd0a0,.8,6);plant(s,-5.2,2,1.4);plant(s,5.3,-3.7,1.5);return{scene:s,...hcam(.35,.46,11.5)}},
+  bar(){seed=43;const s=hall({floor:0x3a2a30,wall:0x2c1b3a,trim:0xc9a24a,amb:0x6f6488});
+    for(let r=0;r<3;r++){s.box(0,1.35+r*.6,-4.35,7,.06,.35,0xc9a24a,.5);for(let i=0;i<28;i++)s.cyl(-3.35+i*.248,1.38+r*.6,-4.35,.065,.26+rnd()*.16,[0x2f8a6a,0xa8462f,0xe8ae2c,0x8fc4d4,0x8c2f55][i*7%5],.55,.04,8)}
+    s.box(0,.55,-2.5,7,1.1,.7,0x4a2a38);s.box(0,1.13,-2.45,7.3,.09,.95,0x1a1216);s.box(0,.14,-2.13,7,.05,.03,0xffb347,1);
+    for(let i=0;i<7;i++){const x=-3+i;s.cyl(x,0,-1.4,.22,.05,0xc9a24a);s.cyl(x,0,-1.4,.04,.8,0xc9a24a,0,.04,8);s.cyl(x,.8,-1.4,.24,.12,0x8c2f55);if(i%2)s.cyl(x,1.18,-2.3,.07,.17,0xf0a030,.4,.1)}
+    [-2.4,0,2.4].forEach(x=>{s.cyl(x,2.7,-2.4,.01,.8,0x111111,0,.01,5);s.ball(x,2.6,-2.4,.18,.18,.18,0xffc870,1);s.light(x,2.3,-2,0xffb050,.75,4)});
+    [[-3.4,1.2],[3,1.4]].forEach(([x,z])=>roundTable(s,x,z,.45,0x1a1216,0x6a2f6a));return{scene:s,...hcam(.3,.3,10.5,[0,1.2,-2])}},
+  food(){seed=47;const s=S({skyTop:0x2a1a1e,skyBot:0x4a2e2a,amb:0x948a90,gnd:0x5a4440,sun:0xd0a888,sunDir:[-.5,.8,.35],radius:4,center:[0,0,0]});
+    s.box(0,-.2,0,9,.3,7,0x5a3626);for(let i=-4;i<5;i++)s.box(i,-.04,0,.02,.02,7,0x3a2216);
+    s.cyl(0,0,0,1.55,.08,0xf6f2ea,0,1.75,40);
+    for(let i=0;i<520;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*.75;s.ball(-.45+Math.cos(a)*r,.12+(1-r)*.3*rnd(),-.2+Math.sin(a)*r*.9,.055,.035,.035,[0xd9531e,0xe8691f,0xc8431a][i%3],0,6)}
+    for(let i=0;i<7;i++){s.ball(.55+i*.1,.2+i*.012,-.65+i*.17,.28,.09,.12,0xe8a424);s.ball(.55+i*.1,.27+i*.012,-.65+i*.17,.18,.03,.07,0x9a5a12)}
+    s.ball(.15,.24,.78,.7,.17,.27,0x9a5426);s.tri([.8,.24,.78],[1.15,.32,.52],[1.15,.18,1.05],0x7a3a1a);for(let i=0;i<5;i++)s.box(-.2+i*.18,.4,.78,.04,.02,.4,0x3a1a0c,0,.5);s.ball(-.35,.32,.95,.05,.05,.05,0x1a1010);
+    for(let i=0;i<14;i++)s.ball(-.9+rnd()*.5,.14,.55+rnd()*.5,.1,.03,.07,i%2?0x3c8a3a:0xc82a1a,0,8);
+    s.cyl(2.5,-.05,-.9,.38,1.1,0xa82a45,.15,.48);s.cyl(2.5,1.05,-.9,.5,.02,0xf4d0d8);
+    s.box(-2.15,0,0,.12,.04,1.8,0xd8d4cc);s.box(2.1,0,.5,.1,.04,1.8,0xd8d4cc);
+    s.light(1.5,2,1.5,0xffc080,.6,6);return{scene:s,cam:{target:[0,0,0],yaw:.1,pitch:.9,dist:5.6,fov:.65,fit:1.4},swing:.8}},
+  pool(){seed=53;const s=S({skyTop:0x4a8fd0,skyBot:0xd4ecf4,amb:0x9fb4cc,gnd:0x8a7868,sun:0xd8c4a0,sunDir:[-.45,.8,.4],radius:11,center:[0,.5,0],fog:.01});
+    s.box(0,-.25,0,18,.4,13,0xe0cfb4);s.box(0,-.02,0,9.4,.14,5.4,0xf6efe2);s.quad([-4.4,.07,-2.4],[4.4,.07,-2.4],[4.4,.07,2.4],[-4.4,.07,2.4],0x1fb0c4,-1);
+    [-3.6,-2.4,2.4,3.6].forEach(x=>lounger(s,x,-4,0,x<0?0x17666a:0x8c2f55));umbrella(s,-3,-4.4,0xe8ae2c);umbrella(s,3,-4.4,0xe8ae2c);
+    [-6.5,6.5].forEach(x=>[-3.5,0,3].forEach(z=>palm(s,x,z,2.8+rnd())));block(s,0,-6.8,9,3,1.2,0xe9d3bd);
+    for(let i=0;i<3;i++){s.ball(-2+i*1.7,.18,.9-i,.28,.1,.28,[0xe8ae2c,0xf06a7a,0xffffff][i])}
+    return{scene:s,cam:{target:[0,.5,-1],yaw:.35,pitch:.4,dist:13,fov:.68,fit:1.4},swing:.7}},
+  spa(){seed=59;const s=hall({floor:0xb89c7c,wall:0xcdd6c4,trim:0x8a6a4a});arches(s,0xbfe0d8,[-3,0,3]);
+    [-1.7,1.7].forEach(x=>{s.box(x,.35,-1.2,.9,.5,2.1,0x6a4a36);s.box(x,.68,-1.2,1,.18,2.2,0xf8f5ee);s.box(x,.79,-.6,1.04,.06,1,0x6aa89a);s.cyl(x,.77,-2.05,.17,.14,0xffffff);
+      for(let i=0;i<3;i++)s.ball(x,.86+i*.07,-.3,.14-i*.03,.045,.11-i*.025,0x3a3a42)});
+    for(let i=0;i<10;i++){const x=-4.5+rnd()*9,z=.5+rnd()*2.4;s.cyl(x,0,z,.07,.2+rnd()*.2,0xf4ecd8);s.ball(x,.45,z,.035,.07,.035,0xffc860,1,6)}
+    s.cyl(0,0,-3.2,.55,.45,0x7a6a5c,0,.7);s.quad([-.45,.46,-3.65],[.45,.46,-3.65],[.45,.46,-2.75],[-.45,.46,-2.75],0x4aa8a0,-1);
+    plant(s,-4.9,-3.6,1.8);plant(s,4.9,-3.6,1.8);plant(s,-5,.5,1.3);s.light(0,1.2,1,0xffb060,.7,5);s.light(0,2.6,-2,0xfff0d8,.5,6);return{scene:s,...hcam(.4,.45,11)}},
+  gym(){seed=61;const s=hall({floor:0x3a3c44,wall:0xdadde2,trim:0x26365c});arches(s,0x9ac8f0,[-3.8,-1.3,1.3,3.8]);
+    [-4,-2.5,-1].forEach(x=>{s.box(x,.18,-2.4,.8,.2,2,0x1e1e24);s.box(x,.3,-2.4,.6,.04,1.8,0x4a4c56);[-.38,.38].forEach(k=>s.box(x+k,.85,-3.1,.06,1.3,.06,0x9a9ca6));s.box(x,1.55,-3.15,.8,.35,.08,0x14141a);s.box(x,1.55,-3.1,.65,.26,.01,0x40c8d0,.8)});
+    s.box(3,.5,-3.8,3.4,.08,.6,0x2a2a30);s.box(3,.95,-3.9,3.4,.08,.5,0x2a2a30);
+    for(let i=0;i<8;i++){const x=1.6+i*.4;[.65,1.1].forEach(y=>{s.ball(x,y,-3.65,.14,.14,.09,0x15151a);s.ball(x,y,-4.05,.14,.14,.09,0x15151a)})}
+    [1.4,3.6].forEach(x=>{s.box(x,.45,-.8,.45,.16,1.4,0x8c2f55);s.box(x,.2,-.8,.15,.4,1.1,0x9a9ca6)});
+    s.ball(-2,.42,.8,.42,.42,.42,0xe8ae2c,0,20);s.box(-4,.02,1,1.6,.04,.8,0x17666a);s.light(0,3,0,0xffffff,.45,8);return{scene:s,...hcam(.4,.45,11.5)}},
+  ballroom(){seed=67;const s=hall({floor:0xa87c56,wall:0x5a2a50,trim:0xc9a24a});arches(s,0xffe0b0,[-4,4]);
+    s.box(0,.15,-3.8,4,.3,1.4,0x3d1f45);for(let i=0;i<36;i++){const a=i/35*3.1416;s.ball(Math.cos(a)*1.5,.35+Math.sin(a)*2.3,-3.8,.2+rnd()*.12,.2,.2,[0xffffff,0xf0b8c4,0xe8ae2c,0x6a9a6a][i%4],0,8)}
+    [[-3.8,-1.6],[3.8,-1.6],[-2.6,1.2],[2.6,1.2]].forEach(([x,z])=>{roundTable(s,x,z,.75,0xfaf6f0,0xd8b45a);s.ball(x,1.18,z,.2,.18,.2,0xf0b8c4)});
+    s.box(0,.01,-.3,1.4,.02,6,0x8c2f45);chandelier(s,-2.4,2.9,-.8,.65);chandelier(s,2.4,2.9,-.8,.65);
+    s.light(-2.4,2.8,-.8,0xffd090,.75,6);s.light(2.4,2.8,-.8,0xffd090,.75,6);s.light(0,2,-3,0xffc0d0,.6,4);return{scene:s,...hcam(.25,.42,12)}},
+  conference(){seed=71;const s=hall({floor:0x4a5264,wall:0xd8d4cc,trim:0x6a4a36,amb:0xa09ca8});
+    s.box(0,2,-4.45,3.6,1.8,.08,0x14141c);s.box(0,2,-4.39,3.4,1.6,.01,0x2a4a7a,.85);for(let i=0;i<5;i++)s.box(-1+i*.5,1.55+i*.1,-4.37,.28,.4+i*.2,.01,0xe8ae2c,1);
+    s.box(0,.76,-.9,2.2,.1,5,0x5a3a28);[-2.4,.4].forEach(z=>s.box(0,.37,z,1.2,.72,.3,0x3a2418));
+    for(let i=0;i<5;i++){const z=-2.9+i;chair(s,-1.45,z,1.5708,0x26365c);chair(s,1.45,z,-1.5708,0x26365c);[-.75,.75].forEach(x=>{s.box(x,.82,z,.35,.015,.5,0xf4f2ee);s.cyl(x*.55,.81,z+.2,.06,.2,0x9fc8e0)})}
+    plant(s,-5,-3.6,1.7);plant(s,5,-3.6,1.7);s.light(0,2.8,-.5,0xffffff,.45,6);return{scene:s,...hcam(.45,.5,11)}},
+  business(){seed=73;const s=hall({floor:0x6a5a50,wall:0x9ab0b4,trim:0x2a4a52});arches(s,0xcfe4f4,[-3.8,3.8]);
+    [-2.8,0,2.8].forEach(x=>{s.box(x,.76,-2.8,2,.08,.9,0x7a5236);[-.9,.9].forEach(k=>s.box(x+k,.37,-2.8,.08,.74,.8,0x4a3228));s.box(x,1.25,-3.05,1,.62,.06,0x14141c);s.box(x,1.25,-3.01,.9,.54,.01,0x4a8ac0,.8);s.box(x,.9,-3.05,.1,.2,.08,0x14141c);s.box(x,.82,-2.55,.6,.02,.22,0x2a2a30);chair(s,x,-1.8,3.1416,0x3d1f45)});
+    s.box(4.8,.55,.4,1,1.1,.9,0xd8d8dc);s.box(4.8,1.17,.4,.8,.12,.7,0x2a2a30);s.box(-3.5,.25,1.2,2,.4,.8,0x8c2f55);s.box(-3.5,.65,1.55,2,.5,.16,0x8c2f55);
+    plant(s,5.2,-3.7,1.6);s.light(0,2.7,-1.5,0xfff4e0,.55,7);return{scene:s,...hcam(.4,.45,11)}},
+  concierge(){seed=79;const s=hall({floor:0xd8ccbc,wall:0x3d1f45,trim:0xc9a24a});
+    for(let i=0;i<17;i++)s.box(-4+i*.5,2,-4.45,.1,2.4,.06,0xc9a24a);s.ball(0,2.4,-4.35,.8,.8,.08,0xe8ae2c,.8,28);
+    s.box(0,.55,-2.4,4.4,1.1,.9,0x5a3626);s.box(0,1.14,-2.4,4.7,.09,1.1,0xf2ede4);for(let i=0;i<12;i++)s.box(-1.9+i*.345,.55,-1.93,.05,.9,.03,0xc9a24a);
+    s.ball(.7,1.22,-2.15,.14,.1,.14,0xe8ae2c,.3);s.box(-.9,1.4,-2.5,.6,.4,.05,0x14141c);s.cyl(1.7,1.18,-2.4,.1,.35,0xffffff);for(let i=0;i<9;i++)s.ball(1.7+(rnd()-.5)*.4,1.65+rnd()*.25,-2.4+(rnd()-.5)*.3,.12,.12,.12,i%2?0xf0b8c4:0xffffff,0,8);
+    s.box(0,.01,0,3,.02,4,0x8c2f45);[[-3.4,0,0x26365c],[-3.1,.5,0x8c2f55],[-3.7,.7,0xa87c46]].forEach(([x,z,c],i)=>{s.box(x,.4+i*.04,z,.55,.75+i*.08,.3,c);s.box(x,.85+i*.08,z,.2,.1,.05,0x1a1a1a)});
+    plant(s,-5,-3.4,2);plant(s,5,-3.4,2);chandelier(s,0,2.8,-.8,.6);s.light(0,2.6,-1,0xffd090,.9,6);return{scene:s,...hcam(.3,.36,10.5,[0,1.2,-1.8])}},
+  transfer(){seed=83;const e=exterior(),s=e.scene;
+    const x=0,z=7.6;s.box(0,0,7.6,16,.07,2,0x4a4450);for(let i=-7;i<8;i+=1.6)s.box(i,.045,8.4,.7,.01,.08,0xf0e8d8);
+    s.box(x,.55,z,2.9,.5,1.25,0x1c1a26);s.box(x-.15,1,z,1.65,.45,1.18,0x1c1a26);s.box(x-.15,1.02,z+.6,1.45,.3,.02,0x7a90b8,.5);s.box(x-.15,1.02,z,.07,.36,1.22,0x1c1a26);
+    s.box(x,.42,z+.63,2.92,.07,.02,0xc9a24a,.4);s.box(x+1.46,.6,z+.35,.03,.14,.28,0xfff0c0,1);s.box(x-1.46,.6,z+.35,.03,.12,.26,0xff4030,1);
+    [-.95,.95].forEach(k=>[-.62,.62].forEach(j=>{s.ball(x+k,.32,z+j,.32,.32,.13,0x0e0d12,0,18);s.ball(x+k,.32,z+j*1.18,.14,.14,.04,0xc8c8d0)}));
+    return{scene:s,cam:{target:[0,1,6],yaw:.5,pitch:.2,dist:8,fov:.65,fit:1.4},swing:.6}}
+};
+return function(key){
+  if(key==='exterior')return exterior();
+  if(key.startsWith('room-'))return room(key.slice(5));
+  return (sets[key]||sets.concierge)();
+};
+})();
+/* ===== data (demo: saved in this browser only) ===== */
+const KEY='mirabels-v1';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const nights=(a,b)=>Math.round((day(b)-day(a))/864e5);
+const nice=s=>day(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const naira=n=>'₦'+Math.round(n).toLocaleString('en-NG');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+
+function defaults(){
+  const t=today(),am='Free Wi-Fi, Air conditioning, Smart TV, Minibar, Safe, Tea and coffee, Rain shower';
+  const R=(id,name,category,price,bed,size,max,count,desc,more)=>({id,name,category,price,bed,size,max,count,desc,amenities:am+more,style:id,photos:[],blocked:[]});
+  const O=(id,name,type,o)=>({id,name,type,room:'',price:0,percent:0,nights:1,active:true,from:'',to:'',...o});
+  const terms='Subject to availability. Photo ID required at check-in. Cannot be combined with other offers. The cancellation policy applies.';
+  return{
+  info:{address:'Sample address: Victoria Island, Lagos, Nigeria',map:'Victoria Island, Lagos',phone:'+234 000 000 0000',email:'reservations@example.com',whatsapp:'',facebook:'',instagram:'',x:'',google:'',tripadvisor:'',booking:'',bank:'',service:10,vat:7.5,levy:5},
+  rooms:[
+    R('deluxe','Lagoon Deluxe Room','Deluxe Room',85000,'1 Queen bed',28,2,8,'A calm room with a teal headboard, a work desk and a wide window towards the water.',''),
+    R('executive','Marina Executive Room','Executive Room',120000,'1 King bed',36,3,6,'Built for working trips: a larger desk, a king bed and quick check-out.',', Work desk, Iron'),
+    R('junior','Mirabelle Junior Suite','Junior Suite',195000,'1 King bed + sofa bed',52,4,4,'A bedroom and sitting corner in one open suite, with space for a small family.',', Sitting area, Bathrobes'),
+    R('presidential','The Presidential Suite','Presidential Suite',650000,'1 Super King bed',120,4,1,'Our largest suite, with a private dining table, lounge, chandelier and butler on request.',', Dining area, Butler service, Bathtub')],
+  offers:[
+    O('weekend','Weekend Getaway','package',{room:'deluxe',price:180000,nights:2,includes:'2 nights in a Lagoon Deluxe Room, Daily breakfast for two, Late check-out at 2pm, Pool access',terms:'Arrive on a Friday or Saturday. '+terms}),
+    O('honeymoon','Honeymoon','package',{room:'junior',price:460000,nights:2,includes:'2 nights in a Mirabelle Junior Suite, Room decoration, Candle-lit dinner for two, Couples massage',terms:'Please tell us your wedding date when booking. '+terms}),
+    O('birthday','Birthday Celebration','package',{room:'executive',price:165000,nights:1,includes:'1 night in a Marina Executive Room, Birthday cake, Room decoration, Welcome drinks',terms:'Book at least 48 hours ahead. '+terms}),
+    O('business','Business Travel','package',{room:'executive',price:138000,nights:1,includes:'1 night in a Marina Executive Room, Breakfast, Laundry for 2 items, 2 hours in a meeting room',terms:terms}),
+    O('season','Rainy Season Saver','discount',{percent:15,from:'2027-06-01',to:'2027-09-30',includes:'15% off the room rate on any room',terms:'For stays between 1 June and 30 September 2027. '+terms}),
+    O('long','Long Stay','discount',{percent:20,nights:7,includes:'20% off the room rate, Weekly laundry for 5 items',terms:'Minimum 7 nights. '+terms})],
+  menus:[
+    {id:'adun',name:'Àdùn',cuisine:'Nigerian and West African',hours:'Daily, 6:30am to 10:30pm',scene:'restaurant',about:'Home flavours, served with care. Breakfast buffet until 10:30am.',items:[['Party jollof with grilled chicken',9500],['Pounded yam with egusi soup',11000],['Catfish pepper soup',8500],['Ofada rice and ayamase',10000],['Puff-puff with chocolate dip',3500]]},
+    {id:'grill',name:'The Lagoon Grill',cuisine:'Seafood and charcoal grill',hours:'Tuesday to Sunday, 12pm to 11pm',scene:'grill',about:'Fish and meat cooked over open charcoal.',items:[['Whole grilled croaker with plantain',18500],['Pepper prawns',16000],['Suya-spiced ribeye',24000],['Seafood okra',15000],['Coconut ice cream',4500]]},
+    {id:'bar',name:'Nightjar Bar and Lounge',cuisine:'Cocktails, wine and small plates',hours:'Daily, 4pm to 1am',scene:'bar',about:'Live highlife on Friday evenings. Guests must be 18 or over to drink alcohol.',items:[['Zobo spritz',5500],['Chapman',4000],['Palm wine (carafe)',5000],['Beef suya skewers',6500],['Peppered snails',9000]]}],
+  bookings:[
+    {ref:'EXAMPLE-1',example:true,name:'Example Guest A',email:'guest.a@example.com',phone:'0000',room:'deluxe',in:plus(t,2),out:plus(t,4),adults:2,children:0,rooms:1,total:208250,pay:'Bank transfer',paid:false,status:'Pending',notes:'',made:t},
+    {ref:'EXAMPLE-2',example:true,name:'Example Guest B',email:'guest.b@example.com',phone:'0000',room:'presidential',in:plus(t,5),out:plus(t,7),adults:2,children:1,rooms:1,total:1592500,pay:'Pay at hotel',paid:true,status:'Confirmed',notes:'',made:t}],
+  enquiries:[],reviews:[],subscribers:[]};
+}
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db||!db.rooms)db=defaults();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Could not save on this device. It will last only until you close the page.');return false}}
+
+/* ===== availability and price ===== */
+const roomBy=id=>db.rooms.find(r=>r.id===id);
+function freeOn(r,d){
+  if(r.blocked.some(b=>d>=b.from&&d<=b.to))return 0;
+  return Math.max(0,r.count-db.bookings.filter(b=>b.room===r.id&&b.status!=='Cancelled'&&d>=b.in&&d<b.out).reduce((a,b)=>a+b.rooms,0));
+}
+function freeFor(r,a,b){let m=r.count;for(let d=a;d<b;d=plus(d,1))m=Math.min(m,freeOn(r,d));return m}
+function offerProblem(o,r,q){
+  const n=nights(q.in,q.out);
+  if(o.type==='package'){
+    if(o.room!==r.id)return'This package is for the '+(roomBy(o.room)||{}).name+'.';
+    if(n!==o.nights)return'This package is for exactly '+o.nights+' night(s).';
+    if(o.id==='weekend'&&![5,6].includes(day(q.in).getDay()))return'Arrival must be a Friday or Saturday.';
+  }else{
+    if(n<o.nights)return'This offer needs at least '+o.nights+' nights.';
+    if((o.from&&q.in<o.from)||(o.to&&plus(q.out,-1)>o.to))return'Your dates are outside the offer period.';
+  }
+  return'';
+}
+function price(r,q){
+  const n=nights(q.in,q.out),i=db.info,full=r.price*n*q.rooms,o=db.offers.find(x=>x.id===q.offer&&x.active);
+  let base=full,label='';
+  if(o&&!offerProblem(o,r,q)){base=o.type==='package'?o.price*q.rooms:full*(1-o.percent/100);label=o.name}
+  const lines=[[`${r.name}: ${naira(r.price)} × ${n} night(s) × ${q.rooms} room(s)`,full]];
+  if(label)lines.push([label+(base>full?' package extras':' offer saving'),base-full]);
+  [['Service charge',i.service],['VAT',i.vat],['Lagos consumption tax',i.levy]].forEach(([k,p])=>lines.push([`${k} (${p}%)`,base*p/100]));
+  return{lines,total:Math.round(base*(1+(+i.service+ +i.vat+ +i.levy)/100))};
+}
+const priceTable=p=>`<div class="scroll"><table>${p.lines.map(l=>`<tr><td>${esc(l[0])}</td><td class="num">${l[1]<0?'−':''}${naira(Math.abs(l[1]))}</td></tr>`).join('')}<tr class="total"><td>Total</td><td class="num">${naira(p.total)}</td></tr></table></div>`;
+
+/* ===== 3D pictures ===== */
+const shots={};let shotR,shotC,queue=[],busy=false;
+function shot(key){ /* key: scene or scene@angle */
+  if(key in shots)return shots[key];
+  if(!shotC){shotC=document.createElement('canvas');shotC.width=960;shotC.height=640;shotR=E3.Renderer(shotC)}
+  if(!shotR)return shots[key]='';
+  const[k,a]=key.split('@'),o=SC(k);shotR.load(o.scene);
+  const cam={...o.cam};if(a==='2'){cam.yaw+=o.swing*.9;cam.dist*=.78}if(a==='3'){cam.yaw-=o.swing*.8;cam.pitch+=.18;cam.dist*=.9}
+  shotR.draw(cam,1);return shots[key]=shotC.toDataURL('image/jpeg',.84);
+}
+function fill(){ if(busy)return;busy=true;
+  const step=()=>{const el=queue.shift();if(!el){busy=false;return}if(el.isConnected){const u=shot(el.dataset.shot);if(u)el.src=u}setTimeout(step,16)};setTimeout(step,60);
+}
+function pictures(root){queue=[...root.querySelectorAll('img[data-shot]:not([src])')];fill()}
+const pic=(key,alt)=>key.startsWith('data:')?`<img class="shot" src="${key}" alt="${esc(alt)}">`:`<img class="shot" data-shot="${key}" alt="${esc(alt)}">`;
+const roomKey=r=>'room-'+r.style;
+const roomPics=r=>r.photos.length?r.photos:[roomKey(r),roomKey(r)+'@2',roomKey(r)+'@3'];
+
+/* ===== small helpers ===== */
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+const sec=(inner,id)=>`<section${id?` id="${id}"`:''}><div class="wrap">${inner}</div></section>`;
+const head=(h,p)=>`<div class="stack"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
+const fld=(label,name,type,val,extra)=>`<label>${label}<input id="f-${name}" name="${name}" type="${type||'text'}" value="${esc(val??'')}" ${extra||''}></label>`;
+const sel=(label,name,opts,val)=>`<label>${label}<select id="f-${name}" name="${name}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+const area=(label,name,val,extra)=>`<label class="full">${label}<textarea id="f-${name}" name="${name}" ${extra||''}>${esc(val??'')}</textarea></label>`;
+const nums=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const list=s=>`<ul class="tags">${String(s).split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+const mapUrl=()=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(db.info.map);
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+
+/* ===== booking state ===== */
+let q={in:plus(today(),1),out:plus(today(),3),adults:2,children:0,rooms:1,offer:''},step=1,pick='',guest={},done=null;
+const dateFields=()=>fld('Check-in','in','date',q.in,`min="${today()}" required`)+fld('Check-out','out','date',q.out,`min="${plus(today(),1)}" required`)+sel('Adults','adults',nums(1,8),q.adults)+sel('Children','children',nums(0,6),q.children)+sel('Rooms','rooms',nums(1,4),q.rooms);
+
+/* ===== public pages ===== */
+const roomCard=r=>`<article class="card">${pic(roomPics(r)[0],r.name)}<div class="in"><span class="meta">${esc(r.category)}</span><h3>${esc(r.name)}</h3><div class="price">${naira(r.price)} <small>per night, before taxes</small></div><p class="meta">${esc(r.bed)} · ${r.size} m² · up to ${r.max} guests</p><div class="end"><a class="btn small" href="#room-${r.id}">View Room</a><button class="btn alt small" data-act="bookRoom" data-id="${r.id}">Book This Room</button></div></div></article>`;
+const offerCard=o=>`<article class="card"><div class="in"><h3>${esc(o.name)}</h3><div class="price">${o.type==='package'?naira(o.price)+` <small>for ${o.nights} night(s), before taxes</small>`:o.percent+'% off <small>the room rate</small>'}</div><strong class="meta">Included</strong>${list(o.includes)}<details><summary>Terms and booking conditions</summary><p class="meta">${esc(o.terms)}</p></details><div class="end"><button class="btn small" data-act="bookOffer" data-id="${o.id}">Book this offer</button></div></div></article>`;
+
+const V={
+home:()=>`<div class="hero"><canvas id="heroC" aria-label="3D view of The Mirabel's at dusk. Drag to rotate."></canvas><div class="copy"><div class="wrap"><h1>Experience Luxury Beyond Expectations.</h1><a class="btn" href="#book">Book Your Stay</a></div></div><span class="hint">Drag to look around</span></div>
+<div class="wrap"><div class="search"><form data-form="search">${dateFields()}<button class="btn">Check availability</button></form></div></div>
+${sec(`<div class="stack"><h2>Welcome to The Mirabel's</h2><p>A lagoon-side hotel in Lagos with warm rooms, three places to eat and drink, a pool, a spa and space for celebrations. Come for a night or stay for a month, and let us look after the details.</p><a href="#about">Our story</a></div>`)}
+${sec(head('Rooms and suites')+`<div class="grid">${db.rooms.map(roomCard).join('')}</div>`)}
+${sec(head('Offers worth planning around')+`<div class="grid">${db.offers.filter(o=>o.active).slice(0,3).map(offerCard).join('')}</div><p style="margin-top:16px"><a href="#offers">See all offers</a> · <a href="#reviews">Guest reviews</a></p>`)}`,
+
+rooms:()=>sec(head('Rooms and suites','Every picture is a 3D design preview. Open a room to turn it around and check open dates.')+`<div class="grid">${db.rooms.map(roomCard).join('')}</div>`),
+
+room:id=>{const r=roomBy(id);if(!r)return V.rooms();
+  return sec(`<p><a href="#rooms">All rooms</a></p><div class="split"><div class="stack"><canvas class="viewer" id="roomC" aria-label="3D view of ${esc(r.name)}. Drag to rotate."></canvas><span class="meta">Drag to turn the room</span><div class="gal" style="margin:0;width:100%">${roomPics(r).map((p,i)=>`<button data-act="zoom" aria-label="Enlarge picture ${i+1}">${pic(p,r.name+' view '+(i+1))}</button>`).join('')}</div></div>
+  <div class="stack"><span class="meta">${esc(r.category)}</span><h2>${esc(r.name)}</h2><p>${esc(r.desc)}</p><div class="price">${naira(r.price)} <small>per night, before taxes</small></div>
+  <table><tr><th>Bed type</th><td>${esc(r.bed)}</td></tr><tr><th>Room size</th><td>${r.size} m²</td></tr><tr><th>Maximum guests</th><td>${r.max}</td></tr></table>${list(r.amenities)}
+  <button class="btn" data-act="bookRoom" data-id="${r.id}">Book This Room</button><h3>Available dates</h3>${calendar(r)}</div></div>`)},
+
+dining:()=>db.menus.map(m=>sec(`<div class="split" style="margin:0">${`<div>${pic(m.scene,m.name)}</div>`}<div class="stack"><h2>${esc(m.name)}</h2><p class="meta">${esc(m.cuisine)} · ${esc(m.hours)}</p><p>${esc(m.about)}</p><details><summary>Menu</summary><table>${m.items.map(i=>`<tr><td>${esc(i[0])}</td><td class="num">${naira(i[1])}</td></tr>`).join('')}</table></details></div></div>`)).join('')
++sec(`<div class="split" style="margin:0"><div>${pic('food','Jollof rice, plantain and grilled fish')}</div><div class="stack"><h2>Room service</h2><p>Available 24 hours. Dial 9 from your room. A tray charge of ${naira(2000)} applies, and the late-night menu runs from 11pm to 6am.</p></div></div>`)
++sec(head('Reserve a table')+`<form data-form="table" style="margin-top:14px">${fld('Your name','name','text','','required')}${fld('Phone','phone','tel','','required')}${sel('Where','where',db.menus.map(m=>m.name))}${fld('Date','date','date',plus(today(),1),`min="${today()}" required`)}${fld('Time','time','time','19:00','required')}${sel('Guests','people',nums(1,12),2)}<button class="btn full">Request table</button></form>`),
+
+experiences:()=>sec(head('Experiences and facilities','Prices are samples. Ask the concierge to arrange any of these.')+`<div class="grid">${[
+ ['pool','Swimming pool','Open daily, 7am to 9pm.',['Shower before swimming','Children under 12 need an adult','No glass at the poolside','Swimwear only in the water']],
+ ['spa','Spa','Daily, 9am to 8pm.',[['Swedish massage, 60 min',28000],['Deep tissue massage, 60 min',34000],['Shea butter body scrub',22000],['Signature facial',20000]]],
+ ['gym','Fitness centre','Open 24 hours for staying guests.',['Treadmills','Free weights and benches','Exercise balls and mats','Towels and water']],
+ ['conference','Conference rooms','Boardroom up to 16, Marina Room up to 80.',[['Half-day package, per person',18000],['Full-day package, per person',30000],['Boardroom hire, full day',150000]]],
+ ['ballroom','Ballroom, weddings and events','Up to 300 seated.',['Wedding planning and décor','Catering and cake service','Sound, stage and lighting',['Ballroom hire from',1500000]]],
+ ['business','Business centre','Daily, 7am to 10pm.',['Printing, scanning and copying','Work stations with fast Wi-Fi','Courier arrangement','Meeting support']],
+ ['transfer','Airport transfer','Book at least 24 hours ahead. Charges are one way.',[['Saloon car, Lagos airport',35000],['SUV, Lagos airport',55000],['Mini bus, up to 14',80000]]],
+ ['concierge','Concierge','At the front desk, 24 hours.',['Restaurant and tour bookings','Taxi and driver hire','Luggage storage','Wake-up calls and errands']]
+].map(([k,n,h,items])=>`<article class="card">${pic(k,n)}<div class="in"><h3>${n}</h3><p class="meta">${h}</p><table>${items.map(i=>Array.isArray(i)?`<tr><td>${i[0]}</td><td class="num">${naira(i[1])}</td></tr>`:`<tr><td colspan="2">${i}</td></tr>`).join('')}</table><div class="end"><a class="btn alt small" href="#contact">Enquire</a></div></div></article>`).join('')}</div>`),
+
+offers:()=>sec(head('Offers and packages')+`<div class="grid">${db.offers.filter(o=>o.active).map(offerCard).join('')}</div>`),
+
+gallery:()=>{const G=[['Exterior',['exterior','exterior@2','exterior@3']],['Rooms and suites',db.rooms.flatMap(r=>roomPics(r).slice(0,2))],['Dining',['restaurant','grill','bar','food']],['Pool',['pool','pool@2','pool@3']],['Spa and gym',['spa','spa@2','gym','gym@2']],['Events',['ballroom','ballroom@2','conference']]];
+  return sec(head('Gallery','Tap a picture to see it larger. These are 3D design previews.')+`<div class="chips">${['All',...G.map(g=>g[0])].map((c,i)=>`<button data-act="filter" data-id="${c}" aria-pressed="${!i}">${c}</button>`).join('')}</div><div class="gal">${G.flatMap(([c,ks])=>ks.map((k,i)=>`<button data-act="zoom" data-cat="${c}" aria-label="Enlarge ${c} picture ${i+1}">${pic(k,c)}</button>`)).join('')}</div>`)},
+
+about:()=>sec(`<div class="stack"><h2>About The Mirabel's</h2><div class="note">Sample story. Replace it with the hotel's real history before publishing for a business.</div><h3>History and background</h3><p>The Mirabel's began with a simple idea: a Lagos hotel where guests are welcomed like family. The name comes from a Latin word for wonderful to look at.</p><h3>Location</h3><p>${esc(db.info.address)}. <a href="${mapUrl()}" target="_blank" rel="noopener">Open the area in Google Maps</a></p><h3>Mission and hospitality philosophy</h3><p>To make every guest feel expected. We listen first, answer quickly and fix problems without argument.</p><h3>What makes the hotel special</h3><p>Water views, Nigerian cooking at the centre of the menu, and event spaces that open to the evening breeze.</p><h3>Awards and recognition</h3><p>None listed. Only genuine awards will appear here.</p><h3>Management</h3><p>Management and brand details will be added by the hotel.</p></div>`),
+
+reviews:()=>{const ok=db.reviews.filter(r=>r.approved),L=[['Google',db.info.google],['Tripadvisor',db.info.tripadvisor],['Booking.com',db.info.booking]].filter(x=>safeUrl(x[1]));
+  return sec(head('Guest reviews','Only reviews written by guests appear here, after staff check them.')+(ok.length?`<div class="grid">${ok.map(r=>`<article class="card"><div class="in"><div class="price" aria-label="${r.stars} out of 5">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><p>${esc(r.text)}</p><span class="meta">${esc(r.name)}${r.verified?' · ✔ Verified stay':''}</span></div></article>`).join('')}</div>`:`<div class="note" style="margin-top:16px">No guest reviews yet.</div>`)
+  +`<p style="margin-top:16px">${L.length?L.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">Read us on ${x[0]}</a>`).join(' · '):'<span class="meta">Links to Google, Tripadvisor and Booking.com will appear once the hotel has listings.</span>'}</p>`)
+  +sec(head('Share your stay')+`<form data-form="review" style="margin-top:14px">${fld('Your name','name','text','','required')}${fld('Booking reference (for a verified label)','ref')}${sel('Rating','stars',[[5,'5, excellent'],[4,'4, good'],[3,'3, fair'],[2,'2, poor'],[1,'1, very poor']])}${area('Your comment','text','','required')}<button class="btn full">Send review</button></form>`)},
+
+contact:()=>{const i=db.info;return sec(head('Contact us')+`<div class="split"><div class="stack"><table><tr><th>Address</th><td>${esc(i.address)}</td></tr><tr><th>Phone</th><td>${esc(i.phone)}</td></tr><tr><th>Email</th><td>${esc(i.email)}</td></tr><tr><th>WhatsApp</th><td>${i.whatsapp?`<a href="https://wa.me/${i.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener">Chat on WhatsApp</a>`:'Number not added yet'}</td></tr></table><a class="btn" href="${mapUrl()}" target="_blank" rel="noopener">Open in Google Maps</a><h3>Directions and transport</h3><p>From Murtala Muhammed International Airport, allow 60 to 90 minutes by road depending on traffic. We offer airport transfers, and secure parking for guests who drive. Ride-hailing apps operate in the area.</p></div>
+<form data-form="contact">${fld('Your name','name','text','','required')}${fld('Email','email','email','','required')}${fld('Subject','subject','text','','required')}${area('Message','message','','required')}<button class="btn full">Send message</button></form></div>`)},
+
+privacy:()=>policy('Privacy policy',[['What we collect','Your name, contact details, stay dates and any requests you give us.'],['Why','To make and manage your booking, answer enquiries and meet legal duties. Newsletter emails only if you subscribe.'],['Sharing','Only with services needed to run your booking, such as payment providers, or where the law requires. We do not sell personal data.'],['Your rights','Under the Nigeria Data Protection Act 2023 you may ask to see, correct or delete your data. Write to the email on our contact page.'],['This demonstration','What you type here is saved only in your own browser. It is not sent to any server.']]),
+terms:()=>policy('Terms and conditions',[['Check-in and check-out','Check-in from 2pm. Check-out by 12 noon.'],['Identification','A valid photo ID is required for each room.'],['Payment','Rooms are confirmed when staff accept the booking. Prices include the taxes and fees shown at checkout.'],['Conduct and damage','Guests are responsible for damage to hotel property and must respect other guests.'],['Children','Anyone under 18 must stay with an adult.']]),
+cancellation:()=>policy('Cancellation and refund policy',[['Free cancellation','Up to 48 hours before 2pm on your arrival date.'],['Late cancellation or no-show','The first night is charged.'],['Refunds','Paid amounts due back are returned the same way you paid, within 14 working days.'],['Packages and events','Packages need 7 days notice. Event bookings follow the signed event agreement.']]),
+};
+function policy(t,items){return sec(`<div class="stack"><h2>${t}</h2><div class="note">Sample wording. Have it checked before using it for a real business.</div>${items.map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join('')}</div>`)}
+function calendar(r){
+  const t=today();let h='';
+  for(let m=0;m<2;m++){const f=new Date(day(t).getFullYear(),day(t).getMonth()+m,1),days=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+    h+=`<strong>${f.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</strong><div class="cal">${'MTWTFSS'.split('').map(d=>`<span class="meta">${d}</span>`).join('')}${'<span></span>'.repeat((f.getDay()+6)%7)}`;
+    for(let d=1;d<=days;d++){const s=iso(new Date(f.getFullYear(),f.getMonth(),d));h+=s<t?`<span class="meta">${d}</span>`:`<span class="${freeOn(r,s)?'free':'full'}">${d}</span>`}h+='</div>'}
+  return h+'<span class="meta">Outlined dates are open. Struck-through dates are full.</span>';
+}
+
+/* ===== booking flow ===== */
+V.book=()=>{
+  const names=['Dates','Room','Your details','Payment','Confirmation'];
+  const trail=`<p class="meta">${names.map((n,i)=>i+1===step?`<strong>${i+1}. ${n}</strong>`:`${i+1}. ${n}`).join(' · ')}</p>`;
+  const o=db.offers.find(x=>x.id===q.offer),r=roomBy(pick);let body='';
+  const sum=()=>`<p class="meta">${nice(q.in)} to ${nice(q.out)} · ${q.adults} adult(s), ${q.children} child(ren) · ${q.rooms} room(s)</p>`;
+  if(step===1)body=`${o?`<div class="note">Offer: <strong>${esc(o.name)}</strong>. ${esc(o.terms)} <button class="btn alt small" type="button" data-act="noOffer">Remove offer</button></div>`:''}<form data-form="search">${dateFields()}<button class="btn full">Show rooms</button></form>`;
+  if(step===2)body=sum()+`<div class="grid" style="margin:0;width:100%">${db.rooms.map(x=>{const f=freeFor(x,q.in,q.out),cap=q.adults+q.children<=x.max*q.rooms&&q.adults>=q.rooms,why=f<q.rooms?(f?`Only ${f} left for these dates`:'Full for these dates'):!cap?(q.adults<q.rooms?'Each room needs one adult':`Holds ${x.max} guests per room`):o?offerProblem(o,x,q):'';
+      return`<article class="card">${pic(roomPics(x)[0],x.name)}<div class="in"><h3>${esc(x.name)}</h3><p class="meta">${esc(x.bed)} · up to ${x.max} guests · ${f} available</p><div class="price">${naira(price(x,q).total)} <small>total with taxes and fees</small></div>${why?`<p class="err">${esc(why)}</p>`:''}<div class="end"><button class="btn small" data-act="choose" data-id="${x.id}" ${why?'disabled':''}>${pick===x.id&&!why?'Continue with this room':'Select room'}</button></div></div></article>`}).join('')}</div><button class="btn alt small" data-act="back">Change dates</button>`;
+  if(step===3)body=`<h3>${esc(r.name)}</h3>${sum()}${priceTable(price(r,q))}<form data-form="guest">${fld('Full name','name','text',guest.name,'required autocomplete="name"')}${fld('Email','email','email',guest.email,'required autocomplete="email"')}${fld('Phone','phone','tel',guest.phone,'required autocomplete="tel"')}${area('Special requests (optional)','notes',guest.notes)}<button class="btn full">Continue to payment</button></form><button class="btn alt small" data-act="back">Back to rooms</button>`;
+  if(step===4)body=`${priceTable(price(r,q))}<form data-form="pay">${sel('How would you like to pay?','pay',['Pay at hotel','Bank transfer'])}<p class="meta full">Online card payment is not connected yet, so this site never asks for card details.</p><label class="full" style="flex-direction:row;gap:8px;align-items:flex-start"><input type="checkbox" required style="width:auto;margin-top:5px" id="f-agree"><span>I accept the <a href="#terms">terms</a> and <a href="#cancellation">cancellation policy</a>.</span></label><button class="btn full">Send booking request</button></form><button class="btn alt small" data-act="back">Back to details</button>`;
+  if(step===5&&done){const d=done;body=`<h3>Thank you, ${esc(d.name)}. Your request is recorded.</h3><table id="conf"><tr><th>Reference</th><td>${d.ref}</td></tr><tr><th>Room</th><td>${esc(roomBy(d.room).name)} × ${d.rooms}</td></tr><tr><th>Stay</th><td>${nice(d.in)} to ${nice(d.out)}</td></tr><tr><th>Total</th><td>${naira(d.total)}</td></tr><tr><th>Payment</th><td>${d.pay}</td></tr><tr><th>Status</th><td>Pending staff confirmation</td></tr></table>${d.pay==='Bank transfer'?`<p>${db.info.bank?esc(db.info.bank)+'. Use your reference as the narration.':'The hotel has not added its bank details yet. Do not send money until staff confirm them.'}</p>`:''}<div class="note">Demonstration: no email is sent and no real room is held. Keep the reference or copy the details.</div><div><button class="btn small" data-act="copyConf">Copy details</button> <button class="btn alt small" data-act="again">Make another booking</button></div>`}
+  return sec(`<div class="stack"><h2>Book your stay</h2>${trail}${body}</div>`);
+};
+
+/* ===== staff dashboard ===== */
+const ROLES={'Manager':['Overview','Reservations','Guests','Rooms','Offers','Menus','Enquiries','Reviews','Reports','Hotel details'],'Front desk':['Overview','Reservations','Guests','Rooms','Enquiries'],'Restaurant':['Menus','Enquiries'],'Marketing':['Offers','Reviews','Enquiries'],'Accounts':['Overview','Reservations','Reports']};
+let role='',tab='',edit='';
+const table=(h,rows,empty)=>rows.length?`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:`<div class="note">${empty}</div>`;
+const act=(a,id,t,alt)=>`<button class="btn small${alt?' alt':''}" data-act="${a}" data-id="${esc(id)}">${t}</button>`;
+const live=()=>db.bookings.filter(b=>b.status!=='Cancelled');
+const sum=a=>a.reduce((x,b)=>x+b.total,0);
+const A={
+'Overview':()=>{const t=today();return`<div class="stats">${[['Pending requests',db.bookings.filter(b=>b.status==='Pending').length],['Arriving today',live().filter(b=>b.in===t).length],['In house tonight',live().filter(b=>b.in<=t&&b.out>t).reduce((a,b)=>a+b.rooms,0)+' rooms'],['Open enquiries',db.enquiries.filter(e=>!e.done).length]].map(([k,v])=>`<div class="stat">${k}<b>${v}</b></div>`).join('')}</div>${db.bookings.some(b=>b.example)?`<div class="note">Bookings marked EXAMPLE are made up to show how the dashboard works. ${act('clearExamples','','Remove examples',1)}</div>`:''}`},
+'Reservations':()=>db.bookings.length?[...db.bookings].reverse().map(b=>`<div class="stat" style="width:100%"><strong>${esc(b.name)}</strong> · ${esc(b.ref)}<br><span class="meta">${esc((roomBy(b.room)||{name:'Removed room'}).name)} × ${b.rooms}, ${nice(b.in)} to ${nice(b.out)}</span><br>${naira(b.total)} · ${esc(b.pay)} · ${b.paid?'Paid':'Unpaid'} · <strong>${b.status}</strong><br>${b.status!=='Confirmed'?act('confirm',b.ref,'Confirm'):''} ${b.status!=='Cancelled'?act('cancel',b.ref,'Cancel booking',1):''} ${act('paid',b.ref,b.paid?'Mark unpaid':'Mark paid',1)}</div>`).join(''):'<div class="note">No reservations yet.</div>',
+'Guests':()=>table(['Name','Contact','Booking','Requests'],db.bookings.map(b=>[esc(b.name),esc(b.email)+'<br>'+esc(b.phone),esc(b.ref),esc(b.notes)||'None']),'No guests yet.'),
+'Rooms':()=>{
+  const r=edit==='new'?{name:'',category:'',price:50000,bed:'',size:25,max:2,count:1,desc:'',amenities:'',style:'deluxe',photos:[],blocked:[]}:roomBy(edit);
+  if(!r)return table(['Room','Price','Rooms',''],db.rooms.map(x=>[esc(x.name),naira(x.price),x.count,act('editRoom',x.id,'Edit')]),'No rooms.')+(role==='Manager'?act('editRoom','new','Add a room'):'');
+  const full=role==='Manager';
+  return`<h3>${edit==='new'?'New room':esc(r.name)}</h3>${full?`<form data-form="room">${fld('Room name','name','text',r.name,'required')}${fld('Category','category','text',r.category,'required')}${fld('Price per night (₦)','price','number',r.price,'min="0" required')}${fld('Bed type','bed','text',r.bed,'required')}${fld('Size (m²)','size','number',r.size,'min="1"')}${fld('Maximum guests','max','number',r.max,'min="1"')}${fld('Number of rooms of this type','count','number',r.count,'min="0"')}${sel('3D design','style',['deluxe','executive','junior','presidential'],r.style)}${area('Description','desc',r.desc)}${area('Amenities, separated by commas','amenities',r.amenities)}<button class="btn full">Save room</button></form>`:'<p class="meta">Only the Manager can change room details and prices.</p>'}
+  ${edit!=='new'?`<h3>Availability</h3><form data-form="block">${fld('Close from','from','date',today(),'required')}${fld('To (last night)','to','date',today(),'required')}<button class="btn">Close these dates</button></form>${table(['Closed from','To',''],r.blocked.map((b,i)=>[nice(b.from),nice(b.to),act('unblock',i,'Reopen',1)]),'No closed dates.')}
+  ${full?`<h3>Pictures</h3><label>Upload room pictures<input type="file" accept="image/*" multiple id="f-photos" data-upload></label>${r.photos.length?`<div class="gal" style="width:100%">${r.photos.map(p=>pic(p,'Uploaded')).join('')}</div>${act('noPhotos','','Remove uploaded pictures',1)}`:'<p class="meta">Using the 3D previews.</p>'}<div>${act('delRoom',r.id,edit==='del'?'Tap again to remove':'Remove this room',1)}</div>`:''}`:''}${act('editRoom','','Back to room list',1)}`},
+'Offers':()=>{
+  const o=edit==='new'?{name:'',type:'discount',room:'',price:0,percent:10,nights:1,from:'',to:'',includes:'',terms:'',active:true}:db.offers.find(x=>x.id===edit);
+  if(!o)return table(['Offer','Value','Shown',''],db.offers.map(x=>[esc(x.name),x.type==='package'?naira(x.price):x.percent+'% off',x.active?'Yes':'Hidden',act('editOffer',x.id,'Edit')+' '+act('delOffer',x.id,'Remove',1)]),'No offers.')+act('editOffer','new','Add an offer');
+  return`<form data-form="offer">${fld('Offer name','name','text',o.name,'required')}${sel('Type','type',[['package','Package price'],['discount','Percentage off']],o.type)}${sel('Room (packages only)','room',[['','Any'],...db.rooms.map(r=>[r.id,r.name])],o.room)}${fld('Package price (₦)','price','number',o.price,'min="0"')}${fld('Percent off','percent','number',o.percent,'min="0" max="90"')}${fld('Nights (exact for packages, minimum for discounts)','nights','number',o.nights,'min="1"')}${fld('Valid from','from','date',o.from)}${fld('Valid to','to','date',o.to)}${sel('Show on website','active',[['yes','Yes'],['no','No']],o.active?'yes':'no')}${area('Included, separated by commas','includes',o.includes,'required')}${area('Terms and conditions','terms',o.terms,'required')}<button class="btn full">Save offer</button></form>${act('editOffer','','Back',1)}`},
+'Menus':()=>db.menus.map(m=>`<details${edit===m.id?' open':''}><summary>${esc(m.name)}</summary><form data-form="menu" data-id="${m.id}">${fld('Opening hours','hours-'+m.id,'text',m.hours)}${area('One dish per line, written as: Dish name | price','items-'+m.id,m.items.map(i=>i[0]+' | '+i[1]).join('\n'),'rows="7"')}<button class="btn full">Save menu</button></form></details>`).join(''),
+'Enquiries':()=>table(['Type','From','Details',''],db.enquiries.map((e,i)=>({e,i})).filter(({e})=>role!=='Restaurant'||e.type==='Table').reverse().map(({e,i})=>[e.type,esc(e.name)+'<br>'+esc(e.contact),esc(e.text),act('handled',i,e.done?'Handled ✔':'Mark handled',e.done)]),'No enquiries yet. Messages and table requests from the website appear here.')+(role==='Restaurant'?'':`<p class="meta">Newsletter subscribers: ${db.subscribers.map(esc).join(', ')||'none yet'}</p>`),
+'Reviews':()=>table(['Rating','Review','Label',''],db.reviews.map((r,i)=>[r.stars+'/5',esc(r.text)+'<br><span class="meta">'+esc(r.name)+'</span>',r.verified?'Verified stay':'Unverified',act('approve',i,r.approved?'Hide':'Publish')+' '+act('delReview',i,'Delete spam',1)]),'No reviews waiting.'),
+'Reports':()=>{const L=live(),max=Math.max(1,...db.rooms.map(r=>sum(L.filter(b=>b.room===r.id))));return`<div class="stats">${[['Booked value',naira(sum(L))],['Paid',naira(sum(L.filter(b=>b.paid)))],['Outstanding',naira(sum(L.filter(b=>!b.paid)))],['Cancelled',db.bookings.length-L.length]].map(([k,v])=>`<div class="stat">${k}<b>${v}</b></div>`).join('')}</div><h3>Booked value by room</h3>${db.rooms.map(r=>{const v=sum(L.filter(b=>b.room===r.id));return`<div style="width:100%">${esc(r.name)}: ${naira(v)}<div class="meter" style="width:${v/max*100}%"></div></div>`}).join('')}<h3>Payments</h3>${table(['Reference','Method','Amount','State'],db.bookings.map(b=>[esc(b.ref),b.pay,naira(b.total),b.status==='Cancelled'?'Cancelled':b.paid?'Paid':'Unpaid']),'No payments.')}${act('csv','','Copy report as CSV')}`},
+'Hotel details':()=>`<form data-form="info">${[['address','Address'],['map','Google Maps search text'],['phone','Phone'],['email','Email'],['whatsapp','WhatsApp number, with 234'],['bank','Bank transfer details'],['facebook','Facebook link'],['instagram','Instagram link'],['x','X link'],['google','Google reviews link'],['tripadvisor','Tripadvisor link'],['booking','Booking.com link']].map(([k,l])=>fld(l,k,'text',db.info[k])).join('')}${fld('Service charge %','service','number',db.info.service,'step="0.1" min="0"')}${fld('VAT %','vat','number',db.info.vat,'step="0.1" min="0"')}${fld('Consumption tax %','levy','number',db.info.levy,'step="0.1" min="0"')}<button class="btn full">Save details</button></form><div>${act('reset','',edit==='reset'?'Tap again to erase everything':'Reset the demo',1)}</div>`
+};
+V.staff=()=>sec(!role?`<div class="stack"><h2>Staff dashboard</h2><div class="note">Demonstration sign-in with no password. It is not secure. A live hotel needs real staff accounts on a server before any guest data is stored.</div><p>Choose a role to see what it can do.</p><div class="chips">${Object.keys(ROLES).map(r=>`<button data-act="signin" data-id="${r}">${r}</button>`).join('')}</div></div>`
+:`<div class="stack"><h2>Staff dashboard</h2><p class="meta">Signed in as ${role} (demo). ${act('signout','','Sign out',1)}</p><div class="chips">${ROLES[role].map(t=>`<button data-act="tab" data-id="${t}" aria-pressed="${t===tab}">${t}</button>`).join('')}</div>${A[tab]()}</div>`);
+
+/* ===== shell and router ===== */
+const $=id=>document.getElementById(id),main=$('main');
+const NAV=[['home','Home'],['rooms','Rooms & Suites'],['dining','Dining'],['experiences','Experiences'],['offers','Offers'],['gallery','Gallery'],['contact','Contact']];
+const mark=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="15" fill="#e8ae2c"/><path d="M20 9c1-5 6-8 11-6-1 5-5 7-11 6z" fill="#6ca36a"/><path d="M12 31V17l8 8 8-8v14" fill="none" stroke="#3d1f45" stroke-width="2.6"/></svg><span>The Mirabel's</span>`;
+function chrome(){
+  const i=db.info,soc=[['Facebook',i.facebook],['Instagram',i.instagram],['X',i.x]].filter(s=>safeUrl(s[1]));
+  $('logo').innerHTML=mark;$('nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}">${t}</a>`).join('');
+  $('foot').innerHTML=`<div class="cols"><div><a class="logo" href="#home" style="margin:0">${mark}</a><span>Wonderful to stay.</span></div><div><strong>Explore</strong>${[...NAV,['about','About'],['reviews','Reviews'],['book','Book Your Stay'],['staff','Staff sign-in']].map(([k,t])=>`<a href="#${k}">${t}</a>`).join('')}</div><div><strong>Contact</strong><span>${esc(i.address)}</span><span>${esc(i.phone)}</span><span>${esc(i.email)}</span><strong>Follow</strong>${soc.length?soc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join(''):'<span>Social pages not added yet</span>'}</div><div><strong>Newsletter</strong><form data-form="news">${fld('Your email','news','email','','required')}<button class="btn">Subscribe</button></form><a href="#privacy">Privacy policy</a><a href="#terms">Terms and conditions</a><a href="#cancellation">Cancellation and refund policy</a></div></div>`;
+}
+let stops=[];
+function render(top){
+  const h=location.hash.slice(1)||'home';stops.forEach(f=>f());stops=[];
+  const isRoom=h.startsWith('room-'),view=isRoom?'room':V[h]?h:'home';
+  main.innerHTML=V[view](isRoom?h.slice(5):undefined);
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(isRoom?'rooms':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(top)scrollTo(0,0);
+  const hc=$('heroC');if(hc){const o=SC('exterior');if(hc.clientWidth<640)Object.assign(o.cam,{target:[0,5.2,0],fit:1.05});else o.cam.target=[0,3.8,0];stops.push(E3.live(hc,o.scene,o.cam,o.swing))}
+  const rc=$('roomC');if(rc){const o=SC(roomKey(roomBy(h.slice(5))));stops.push(E3.live(rc,o.scene,o.cam,o.swing))}
+  pictures(main);
+}
+addEventListener('hashchange',()=>{$('nav').classList.remove('open');edit='';render(true)});
+const go=h=>{if(location.hash==='#'+h)render(true);else location.hash=h};
+
+/* ===== actions ===== */
+let zoomList=[],zi=0;
+function showZoom(){const im=zoomList[zi].querySelector('img');if(!im.src)im.src=shot(im.dataset.shot);$('boxImg').src=im.src;$('boxImg').alt=im.alt;$('boxCap').textContent=`${im.alt} (${zi+1} of ${zoomList.length})`}
+const byRef=id=>db.bookings.find(b=>b.ref===id);
+function copy(text){const f=()=>{const t=document.createElement('textarea');t.value=text;t.readOnly=true;main.append(t);t.select();toast('Select all and copy the text in the box at the bottom.')};navigator.clipboard?navigator.clipboard.writeText(text).then(()=>toast('Copied'),f):f()}
+const ACT={
+  bookRoom:id=>{pick=id;q.offer='';step=1;done=null;go('book')},
+  bookOffer:id=>{const o=db.offers.find(x=>x.id===id);q.offer=id;pick=o.room;step=1;done=null;q.out=plus(q.in,o.nights);if(o.id==='weekend'){while(day(q.in).getDay()!==5)q.in=plus(q.in,1);q.out=plus(q.in,2)}if(o.from&&q.in<o.from){q.in=o.from;q.out=plus(q.in,o.nights)}go('book')},
+  noOffer:()=>{q.offer='';render()},choose:id=>{pick=id;step=3;render(true)},back:()=>{step--;render(true)},again:()=>{step=1;done=null;pick='';q.offer='';render(true)},
+  copyConf:()=>copy([...document.querySelectorAll('#conf tr')].map(r=>r.cells[0].textContent+': '+r.cells[1].textContent).join('\n')),
+  filter:(id,el)=>{document.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-pressed',b===el));document.querySelectorAll('.gal button').forEach(b=>b.hidden=id!=='All'&&b.dataset.cat!==id)},
+  zoom:(id,el)=>{zoomList=[...el.parentNode.children].filter(b=>!b.hidden);zi=zoomList.indexOf(el);showZoom();$('box').showModal()},
+  prev:()=>{zi=(zi+zoomList.length-1)%zoomList.length;showZoom()},next:()=>{zi=(zi+1)%zoomList.length;showZoom()},close:()=>$('box').close(),
+  signin:id=>{role=id;tab=ROLES[id][0];edit='';render()},signout:()=>{role='';render()},tab:id=>{tab=id;edit='';render()},
+  confirm:id=>{const b=byRef(id),r=roomBy(b.room);if(b.status==='Cancelled'&&(!r||freeFor(r,b.in,b.out)<b.rooms))return toast('Those dates are no longer free.');b.status='Confirmed';save();render()},
+  cancel:id=>{byRef(id).status='Cancelled';save();render()},paid:id=>{const b=byRef(id);b.paid=!b.paid;save();render()},
+  clearExamples:()=>{db.bookings=db.bookings.filter(b=>!b.example);save();render()},
+  editRoom:id=>{edit=id;render()},editOffer:id=>{edit=id;render()},
+  unblock:i=>{roomBy(edit).blocked.splice(i,1);save();render()},
+  noPhotos:()=>{roomBy(edit).photos=[];save();render()},
+  delRoom:(id,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Tap again to remove';return}if(live().some(b=>b.room===id&&b.out>today()))return toast('Cancel this room\'s upcoming bookings first.');db.rooms=db.rooms.filter(r=>r.id!==id);edit='';save();render()},
+  delOffer:(id,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Tap again';return}db.offers=db.offers.filter(o=>o.id!==id);save();render()},
+  handled:i=>{db.enquiries[i].done=!db.enquiries[i].done;save();render()},
+  approve:i=>{db.reviews[i].approved=!db.reviews[i].approved;save();render()},delReview:i=>{db.reviews.splice(i,1);save();render()},
+  csv:()=>copy(['Reference,Guest,Room,Check-in,Check-out,Total,Payment,Paid,Status',...db.bookings.map(b=>[b.ref,b.name,(roomBy(b.room)||{}).name,b.in,b.out,b.total,b.pay,b.paid?'Yes':'No',b.status].map(v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(','))].join('\n')),
+  reset:(id,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Tap again to erase everything';return}db=defaults();save();chrome();render()}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(b){ACT[b.dataset.act](b.dataset.id,b);return}
+  if(e.target.closest('#menuBtn')){const o=$('nav').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',o)}
+});
+const FORM={
+  search:d=>{if(!(d.in>=today()&&d.out>d.in))return toast('Check-out must be after check-in, and check-in cannot be in the past.');if(nights(d.in,d.out)>60)return toast('For stays over 60 nights, please contact us.');Object.assign(q,{in:d.in,out:d.out,adults:+d.adults,children:+d.children,rooms:+d.rooms});step=2;done=null;go('book')},
+  guest:d=>{guest=d;step=4;render(true)},
+  pay:d=>{const r=roomBy(pick);if(freeFor(r,q.in,q.out)<q.rooms){step=2;render(true);return toast('That room was just taken. Please choose again.')}
+    done={ref:uid('MIR'),name:guest.name,email:guest.email,phone:guest.phone,notes:guest.notes,room:r.id,in:q.in,out:q.out,adults:q.adults,children:q.children,rooms:q.rooms,total:price(r,q).total,pay:d.pay,paid:false,status:'Pending',made:today()};
+    db.bookings.push(done);save();guest={};step=5;render(true)},
+  table:(d,f)=>{enquiry('Table',d.name,d.phone,`${d.where}, ${nice(d.date)} at ${d.time}, ${d.people} guest(s)`);f.reset();toast('Table request recorded (demo).')},
+  contact:(d,f)=>{enquiry('Message',d.name,d.email,d.subject+': '+d.message);f.reset();toast('Message recorded (demo). It is in the staff dashboard.')},
+  review:(d,f)=>{const b=byRef(d.ref.trim().toUpperCase());db.reviews.push({name:d.name,stars:+d.stars,text:d.text,verified:!!(b&&!b.example&&b.status==='Confirmed'&&b.out<=today()&&!db.reviews.some(r=>r.ref===b.ref)),ref:b?b.ref:'',approved:false});save();f.reset();toast('Thank you. Staff will check it before it appears.')},
+  news:(d,f)=>{if(!db.subscribers.includes(d.news))db.subscribers.push(d.news);save();f.reset();toast('Added to the list (demo).')},
+  room:d=>{const v={...d,price:+d.price,size:+d.size,max:+d.max,count:+d.count};if(edit==='new'){const id=uid('room').toLowerCase();db.rooms.push({id,photos:[],blocked:[],...v})}else Object.assign(roomBy(edit),v);edit='';save();render();toast('Room saved')},
+  block:d=>{if(d.to<d.from)return toast('The end date is before the start date.');roomBy(edit).blocked.push(d);save();render()},
+  offer:d=>{if(d.type==='package'&&(!d.room||!+d.price))return toast('A package needs a room and a price.');const v={...d,price:+d.price,percent:+d.percent,nights:+d.nights||1,active:d.active==='yes'};if(edit==='new')db.offers.push({id:uid('offer').toLowerCase(),...v});else Object.assign(db.offers.find(o=>o.id===edit),v);edit='';save();render();toast('Offer saved')},
+  menu:(d,f)=>{const m=db.menus.find(x=>x.id===f.dataset.id);m.hours=d['hours-'+m.id];m.items=d['items-'+m.id].split('\n').map(l=>l.split('|')).filter(p=>p[0].trim()).map(p=>[p[0].trim(),+String(p[1]||'0').replace(/\D/g,'')]);edit=m.id;save();render();toast('Menu saved')},
+  info:d=>{Object.assign(db.info,d);save();chrome();render();toast('Details saved')}
+};
+function enquiry(type,name,contact,text){db.enquiries.push({type,name,contact,text,done:false});save()}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;FORM[f.dataset.form](Object.fromEntries(new FormData(f)),f)});
+document.addEventListener('change',e=>{
+  if(!e.target.matches('[data-upload]'))return;const r=roomBy(edit);
+  Promise.all([...e.target.files].slice(0,4).map(f=>new Promise(ok=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,900/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>ok(null);im.src=u}))).then(a=>{r.photos=[...r.photos,...a.filter(Boolean)].slice(-4);if(save())toast('Pictures saved');render()});
+});
+addEventListener('keydown',e=>{if($('box').open){if(e.key==='ArrowLeft')ACT.prev();if(e.key==='ArrowRight')ACT.next()}});
+chrome();render();
+</script>
+</body>
+</html>
